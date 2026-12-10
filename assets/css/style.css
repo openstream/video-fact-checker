@@ -793,34 +793,83 @@ html { scroll-behavior: smooth; }
     border-color: var(--vfc-border);
 }
 
-/* Embed Privacy placeholders (videos in blog posts): the plugin's default is
-   white text on a near-black overlay, which shouts. Calm it down with the
-   site's surface/muted colours; works in light and dark mode. ".site" beats
-   the plugin's own selectors. */
-.site .embed-privacy-container {
-    border: 1px solid var(--vfc-border);
-    border-radius: 6px;
-    overflow: hidden;
-}
+/* Embed Privacy placeholders (videos in blog posts): a solid dark overlay
+   (the plugin's is 70% black, which turns mid-grey on the light theme), with light grey instead of white text so it doesn't shout; hover
+   brings the text to near-white. Layout: everything centred in a column, the
+   plugin's provider logo replaced by a play button, the "always display"
+   option and the direct link smaller below. ".site" beats the plugin's own
+   selectors; the colours are fixed (not --vfc-*) because the overlay is dark
+   in both light and dark mode. */
 .site .embed-privacy-overlay {
-    background-color: var(--vfc-surface);
-    color: var(--vfc-text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    padding: 28px 20px 52px;
+    text-align: center;
+    background-color: #141619;
+    color: #9a9ea6;
+}
+.site .embed-privacy-overlay:hover,
+.site .embed-privacy-container:focus-within .embed-privacy-overlay {
+    background-color: #0d0e10;
 }
 .site .embed-privacy-overlay label,
 .site .embed-privacy-overlay p,
 .site .embed-privacy-container a {
-    color: var(--vfc-text-muted);
+    color: #9a9ea6;
 }
 .site .embed-privacy-overlay:hover,
-.site .embed-privacy-container:focus-within .embed-privacy-overlay {
-    background-color: var(--vfc-surface);
-    color: var(--vfc-text);
-}
 .site .embed-privacy-overlay:hover label,
 .site .embed-privacy-overlay:hover p,
+.site .embed-privacy-container:focus-within .embed-privacy-overlay,
 .site .embed-privacy-container:focus-within .embed-privacy-overlay label,
 .site .embed-privacy-container:focus-within .embed-privacy-overlay p,
 .site .embed-privacy-container a:hover,
 .site .embed-privacy-container a:focus {
-    color: var(--vfc-text) !important;
+    color: #d7d9dd !important;
+}
+.site .embed-privacy-logo {
+    display: none;
+}
+.site .embed-privacy-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6em;
+}
+.site .embed-privacy-inner::before {
+    content: "";
+    width: 56px;
+    height: 56px;
+    margin-bottom: 0.4em;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='%23d7d9dd'/%3E%3C/svg%3E") 55% 50% / 26px no-repeat;
+    transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.site .embed-privacy-overlay:hover .embed-privacy-inner::before {
+    transform: scale(1.06);
+    background-color: rgba(255, 255, 255, 0.22);
+}
+.site .embed-privacy-inner > p {
+    margin: 0;
+}
+.site .embed-privacy-input-wrapper {
+    font-size: 0.85em;
+}
+.site .embed-privacy-overlay .embed-privacy-footer {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    padding: 0 16px;
+    font-size: 0.8em;
+    text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+    .site .embed-privacy-inner::before {
+        transition: none;
+    }
 }
