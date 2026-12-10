@@ -3,7 +3,7 @@
  * Plugin Name: Video Fact Checker
  * Plugin URI: https://github.com/nickweisser/video-fact-checker
  * Description: Transcribe and fact-check videos from social media
- * Version: 0.28.2
+ * Version: 0.29.0
  * Author: Nick Weisser
  * Author URI: https://gravatar.com/nickweisser
  * License: GPL v2 or later
@@ -31,7 +31,7 @@ if (!defined('ABSPATH')) {
 define('VFC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('VFC_PLUGIN_URL', plugin_dir_url(__FILE__));
 // Keep in sync with the "Version:" plugin header above (single source for display).
-define('VFC_VERSION', '0.28.2');
+define('VFC_VERSION', '0.29.0');
 // Bump when the DB schema changes so existing installs migrate on the next load.
 define('VFC_DB_VERSION', 12);
 
@@ -295,7 +295,14 @@ add_filter('gettext', function($translation, $text, $domain) {
         $claude = $model !== '' ? ('Claude ' . $model) : 'Claude';
         // "Openstream" links to the company site; %s stays for "WordPress".
         $openstream = '<a href="https://www.openstream.ch">Openstream</a>';
-        return 'Made by ' . $openstream . ' with %s &amp; ' . esc_html($claude);
+        // Third footer line: the site's real business value is leads for Openstream
+        // (AdSense was ruled out on 2026-12-10: too little traffic, and Google bans
+        // ads next to unreviewed auto-generated content like the /share/ pages).
+        // The UTM tag makes these visits visible in openstream.ch's analytics.
+        $contact = 'https://www.openstream.ch/kontakt?utm_source=video-fact-checker&utm_medium=referral&utm_campaign=footer';
+        $pitch = '<span class="vfc-footer-pitch">Want an AI tool like this for your organization? '
+            . '<a href="' . esc_url($contact) . '">Talk to Openstream</a></span>';
+        return 'Made by ' . $openstream . ' with %s &amp; ' . esc_html($claude) . $pitch;
     }
     return $translation;
 }, 10, 3);
