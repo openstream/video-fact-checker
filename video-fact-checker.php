@@ -3,7 +3,7 @@
  * Plugin Name: Video Fact Checker
  * Plugin URI: https://github.com/nickweisser/video-fact-checker
  * Description: Transcribe and fact-check videos from social media
- * Version: 0.30.2
+ * Version: 0.31.0
  * Author: Nick Weisser
  * Author URI: https://gravatar.com/nickweisser
  * License: GPL v2 or later
@@ -31,7 +31,7 @@ if (!defined('ABSPATH')) {
 define('VFC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('VFC_PLUGIN_URL', plugin_dir_url(__FILE__));
 // Keep in sync with the "Version:" plugin header above (single source for display).
-define('VFC_VERSION', '0.30.2');
+define('VFC_VERSION', '0.31.0');
 // Bump when the DB schema changes so existing installs migrate on the next load.
 define('VFC_DB_VERSION', 13);
 
@@ -138,183 +138,104 @@ add_action('wp_head', function() {
 }, 0);
 
 /**
- * Footer nav row (Home · How It Works · Privacy Policy · dark-mode switch) —
- * replaces the header menu.
+ * Footer (v0.31.0): three columns plus a small bottom bar, replacing the two
+ * dot-separated text lines. Desktop:
  *
- * Printed as its own line ABOVE the credit line, because it is emitted from the
- * `twentysixteen_credits` hook, which the theme fires before it prints the
- * site-title; `.vfc-footer-nav` is a block, so the credit text wraps below it.
+ *   VIDEO FACT CHECKER        PAGES             OPENSTREAM
+ *   What the tool does.       Home              Want an AI tool like this?
+ *                             Blog              [Talk to Openstream →]
+ *                             How It Works
+ *                             Privacy Policy
+ *   ─────────────────────────────────────────────────────────────────
+ *   v0.31.0 (Beta)   Analysis: <model>, knowledge until <cutoff>   Built with WordPress & Claude <model>   Dark mode
  *
- * Home matters because the theme's own header site-title (which would link home)
- * is hidden via the customizer's `header_textcolor: blank`, and the footer's
- * site-title deliberately points at the GitHub release tag instead — so without
- * this there is no visible way back to the front page from a subpage.
+ * On phones the columns stack. Everything is printed from the theme's
+ * `twentysixteen_credits` hook; the rest of the theme's .site-info (site title,
+ * privacy link, "Proudly powered by WordPress") is hidden via CSS, so the theme
+ * itself stays untouched.
  *
- * MUST be called BEFORE `$GLOBALS['vfc_in_footer_credits']` is set: while that
- * flag is up, the `home_url` filter below rewrites every home URL to the GitHub
- * tag, which would silently turn this Home link into a GitHub link.
- *
- * The menu links come from the "Primary Menu" location (same as the header).
- * The privacy link is rendered here too, so all nav links sit together;
- * the theme's own copy (printed after the site-title) is suppressed via the
- * `the_privacy_policy_link` filter below.
+ * The page links come from the menu in the theme's "Primary Menu" location
+ * (Appearance → Menus, the same menu as in the header), plus the privacy page
+ * from Settings → Privacy. Nothing is hard-coded.
  */
-function vfc_footer_nav_row() {
-    $items = [];
-
-    // Links come from the menu in the theme's "Primary Menu" location
-    // (Appearance → Menus), the same one shown in the header, so there is one
-    // place to edit them. Fallback without a menu: just Home.
+function vfc_footer_html() {
+    // Pages: top-level items of the primary menu, then the privacy page.
+    $links = [];
     $locations = get_nav_menu_locations();
     $menu_items = !empty($locations['primary']) ? wp_get_nav_menu_items($locations['primary']) : [];
-    if ($menu_items) {
-        foreach ($menu_items as $item) {
-            if ((int) $item->menu_item_parent !== 0) {
-                continue; // top level only
-            }
-            $items[] = '<a class="vfc-footer-nav-link" href="' . esc_url($item->url) . '">'
-                . esc_html($item->title) . '</a>';
+    foreach ((array) $menu_items as $item) {
+        if ((int) $item->menu_item_parent === 0) {
+            $links[] = '<a href="' . esc_url($item->url) . '">' . esc_html($item->title) . '</a>';
         }
-    } else {
-        $items[] = '<a class="vfc-footer-nav-link" href="' . esc_url(home_url('/')) . '">'
-            . esc_html__('Home', 'video-fact-checker') . '</a>';
     }
-
-    // get_the_privacy_policy_link() returns '' when no privacy page is set.
-    $privacy = function_exists('get_the_privacy_policy_link') ? get_the_privacy_policy_link() : '';
-    if ($privacy !== '') {
-        $items[] = $privacy;
+    if (!$links) {
+        $links[] = '<a href="' . esc_url(home_url('/')) . '">' . esc_html__('Home', 'video-fact-checker') . '</a>';
     }
+    $privacy_url = function_exists('get_privacy_policy_url') ? get_privacy_policy_url() : '';
+    if ($privacy_url !== '') {
+        $links[] = '<a href="' . esc_url($privacy_url) . '">' . esc_html(get_the_title((int) get_option('wp_page_for_privacy_policy'))) . '</a>';
+    }
+    $pages = '<ul class="vfc-footer-links"><li>' . implode('</li><li>', $links) . '</li></ul>';
 
-    // Dark-mode switch, as a plain text link like its neighbours. Both labels are
-    // rendered and CSS shows only the one matching the active theme — the label
-    // must track a theme the server cannot know (system preference, or the
-    // visitor's localStorage choice applied by the FOUC guard), and picking it in
-    // JS after load would flash the wrong word. href="#" keeps it keyboard- and
-    // middle-click-sane; the click handler in video-fact-checker.js
-    // preventDefault()s it (it binds on .vfc-theme-toggle, so a link works as
-    // well as the old button did).
-    $items[] = '<a class="vfc-theme-toggle vfc-footer-nav-link" href="#" role="button">'
+    // The site's business value is leads for Openstream (AdSense was ruled out
+    // on 2026-12-10). The UTM tag makes these visits visible in openstream.ch's
+    // analytics.
+    $contact = 'https://www.openstream.ch/kontakt?utm_source=video-fact-checker&utm_medium=referral&utm_campaign=footer';
+
+    // Bottom bar: version (→ GitHub release tag), the OpenAI model that writes
+    // the analyses, the Claude model that built the plugin (set on deploy by
+    // bin/set-claude-model.sh), and the dark-mode switch.
+    $version = defined('VFC_VERSION') ? VFC_VERSION : '';
+    $release = 'https://github.com/openstream/video-fact-checker/releases/tag/v' . rawurlencode($version);
+    $model = get_option('vfc_openai_model', 'gpt-4o-mini');
+    $cutoff = VideoFactChecker\CostCalculator::cutoff_for($model);
+    $claude_model = get_option('vfc_claude_model', '');
+    $claude = $claude_model !== '' ? 'Claude ' . $claude_model : 'Claude';
+
+    // Dark-mode switch: both labels are in the HTML and CSS shows the one that
+    // matches the active theme (system preference or the visitor's saved choice,
+    // which the server can't know). The click handler in video-fact-checker.js
+    // binds on .vfc-theme-toggle and preventDefault()s the href="#".
+    $toggle = '<a class="vfc-theme-toggle" href="#" role="button">'
         . '<span class="vfc-theme-label-dark">' . esc_html__('Dark mode', 'video-fact-checker') . '</span>'
         . '<span class="vfc-theme-label-light">' . esc_html__('Light mode', 'video-fact-checker') . '</span>'
         . '</a>';
 
-    $sep = ' <span role="separator" aria-hidden="true"></span> ';
-
-    return '<div class="vfc-footer-nav">' . implode($sep, $items) . '</div>';
+    ob_start();
+    ?>
+<div class="vfc-footer">
+    <div class="vfc-footer-cols">
+        <div class="vfc-footer-col">
+            <p class="vfc-footer-heading"><?php echo esc_html(get_bloginfo('name')); ?></p>
+            <p><?php esc_html_e('AI fact checks for videos from YouTube, TikTok, Instagram, X and more. Free, no sign-up.', 'video-fact-checker'); ?></p>
+        </div>
+        <nav class="vfc-footer-col" aria-label="<?php esc_attr_e('Footer', 'video-fact-checker'); ?>">
+            <p class="vfc-footer-heading"><?php esc_html_e('Pages', 'video-fact-checker'); ?></p>
+            <?php echo $pages; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts ?>
+        </nav>
+        <div class="vfc-footer-col">
+            <p class="vfc-footer-heading">Openstream</p>
+            <p><?php esc_html_e('Want an AI tool like this for your organization?', 'video-fact-checker'); ?></p>
+            <p><a class="vfc-footer-button" href="<?php echo esc_url($contact); ?>"><?php esc_html_e('Talk to Openstream', 'video-fact-checker'); ?> &rarr;</a></p>
+        </div>
+    </div>
+    <div class="vfc-footer-bottom">
+        <span><a href="<?php echo esc_url($release); ?>"><?php echo esc_html(sprintf('v%s (Beta)', $version)); ?></a></span>
+        <span><?php echo esc_html('Analysis: ' . $model . ($cutoff ? ', knowledge until ' . $cutoff : '')); ?></span>
+        <span><?php echo esc_html('Built with WordPress & ' . $claude); ?></span>
+        <span class="vfc-footer-toggle"><?php echo $toggle; // phpcs:ignore WordPress.Security.EscapeOutput -- static markup ?></span>
+    </div>
+</div>
+    <?php
+    return ob_get_clean();
 }
 
-/**
- * Drop the theme's own privacy link — vfc_footer_nav_row() already prints one in
- * the nav row above the credit line, and two would be redundant.
- *
- * Uses its own flag rather than `vfc_in_footer_credits`: that one is cleared by
- * the `bloginfo` filter while the site-title is being built, which happens
- * BEFORE the theme prints its privacy link — so it would already be false here.
- * This flag stays up for the rest of the footer instead.
- */
-add_filter('the_privacy_policy_link', function($link) {
-    return !empty($GLOBALS['vfc_suppress_theme_privacy_link']) ? '' : $link;
-}, 10, 1);
-
-// Customize the Twenty Sixteen footer credit. The theme renders, in .site-info:
-//   [twentysixteen_credits hook]
-//   <span class="site-title"><a href="{home_url}" rel="home">{site name}</a></span>
-//   {privacy link}  <a class="imprint">Proudly powered by WordPress</a>
-//
-// We want, on two lines:
-//   Home · How It Works · Privacy Policy · Dark mode
-//   {Site Name vX (Beta)} → GitHub tag  powered by <model> (cutoff …) · Made by …
-//
-// - The nav row is echoed from the credits hook (so it lands above everything) and
-//   the theme's own privacy link is filtered out, since that row already has one.
-// - A `home_url` filter (active only during the credits) points the site-title link
-//   at the current GitHub release tag instead of home.
-// - A one-shot `bloginfo('name')` filter appends the version inside that link, then
-//   closes it and emits "powered by <model>" as plain (unlinked) text.
+// Print the footer from the theme's credits hook (inside .site-info, before the
+// theme's own site title / privacy link / "Proudly powered by", which the CSS
+// hides).
 add_action('twentysixteen_credits', function() {
-    // The header nav menu is gone (see the CSS that hides it); its links, plus the
-    // dark-mode switch, live on their own line above the credit text:
-    //
-    //   Home · How It Works · Privacy Policy · Dark mode
-    //   {Site Name vX (Beta)} → GitHub  powered by <model> · Made by …
-    //
-    // This runs before the theme prints the site-title, so echoing the nav row
-    // first puts it on top; it is a block element, so the credit text that the
-    // theme prints after it wraps onto the line below.
-    // NOTE: build it BEFORE vfc_in_footer_credits goes up — while that flag is
-    // set, the home_url filter returns the GitHub tag and would break Home.
-    echo vfc_footer_nav_row(); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
-
-    // From here on the theme's own privacy link is redundant (we just printed one).
-    $GLOBALS['vfc_suppress_theme_privacy_link'] = true;
-
-    // The site title is printed by the theme right after this hook; we point its
-    // link at the GitHub tag and append the version to it (via the filters below).
-    // Then the model is shown as plain text right after (no "model:" label).
-    $model = get_option('vfc_openai_model', 'gpt-4o-mini');
-    $cutoff = VideoFactChecker\CostCalculator::cutoff_for($model);
-    $model_label = $model . ($cutoff ? ' (cutoff ' . $cutoff . ')' : '');
-    // Stash the model note; it is emitted by the bloginfo filter right after the
-    // site-title link closes, so it reads directly after the version (no leading
-    // separator, no "model:" prefix).
-    $GLOBALS['vfc_footer_model_html'] = ' <span class="vfc-footer-model-text">powered by '
-        . esc_html($model_label) . '</span>';
-
-    $GLOBALS['vfc_in_footer_credits'] = true;
-    $GLOBALS['vfc_append_version_to_name'] = true;
+    echo vfc_footer_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
 });
-
-// Point the site-title link (only in the footer credits) to the GitHub release tag.
-add_filter('home_url', function($url) {
-    if (!empty($GLOBALS['vfc_in_footer_credits'])) {
-        $ver = defined('VFC_VERSION') ? VFC_VERSION : '';
-        return 'https://github.com/openstream/video-fact-checker/releases/tag/v' . rawurlencode($ver);
-    }
-    return $url;
-}, 10, 1);
-
-add_filter('bloginfo', function($output, $show) {
-    if ($show === 'name' && !empty($GLOBALS['vfc_append_version_to_name'])) {
-        // One-shot: only the footer's site-title occurrence. Also stop rewriting
-        // home_url now that the site-title link has been built.
-        $GLOBALS['vfc_append_version_to_name'] = false;
-        $GLOBALS['vfc_in_footer_credits'] = false;
-
-        // Append the version inside the (GitHub-linked) site title, then close that
-        // link and emit the model note as plain text right after — so the version is
-        // a link but "powered by <model>" is not. The theme prints its own </a> after
-        // this; a browser harmlessly ignores that extra stray close.
-        $version = sprintf(' v%s (Beta)', esc_html(defined('VFC_VERSION') ? VFC_VERSION : ''));
-        $model_html = isset($GLOBALS['vfc_footer_model_html']) ? $GLOBALS['vfc_footer_model_html'] : '';
-        $output .= $version . '</a>' . $model_html;
-    }
-    return $output;
-}, 10, 2);
-
-/**
- * Replace the theme's "Proudly powered by WordPress" credit with our own line
- * naming the authors, including the Claude model that helped build the plugin.
- * The theme calls __('Proudly powered by %s') then printf()s "WordPress" into it,
- * so we return a new template that still consumes that %s.
- */
-add_filter('gettext', function($translation, $text, $domain) {
-    if ($domain === 'twentysixteen' && $text === 'Proudly powered by %s') {
-        $model = get_option('vfc_claude_model', '');
-        $claude = $model !== '' ? ('Claude ' . $model) : 'Claude';
-        // "Openstream" links to the company site; %s stays for "WordPress".
-        $openstream = '<a href="https://www.openstream.ch">Openstream</a>';
-        // Pitch after the credit, " · "-separated: the site's real business value is leads for Openstream
-        // (AdSense was ruled out on 2026-12-10: too little traffic, and Google bans
-        // ads next to unreviewed auto-generated content like the /share/ pages).
-        // The UTM tag makes these visits visible in openstream.ch's analytics.
-        $contact = 'https://www.openstream.ch/kontakt?utm_source=video-fact-checker&utm_medium=referral&utm_campaign=footer';
-        $pitch = ' <span role="separator" aria-hidden="true"></span> <span class="vfc-footer-pitch">Want an AI tool like this for your organization? '
-            . '<a href="' . esc_url($contact) . '">Talk to Openstream</a></span>';
-        return 'Made by ' . $openstream . ' with %s &amp; ' . esc_html($claude) . $pitch;
-    }
-    return $translation;
-}, 10, 3);
 
 // Activation hook
 register_activation_hook(__FILE__, function() {

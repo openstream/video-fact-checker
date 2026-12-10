@@ -429,11 +429,6 @@ body .site-inner {
 .content p {
     margin: 10px 0;
 }
-/* Version note appended to the site footer (via twentysixteen_credits hook) */
-.vfc-footer-version {
-    color: var(--vfc-text-muted);
-}
-
 /* Cache notice on cached results */
 .vfc-cache-notice {
     background: var(--vfc-notice-bg);
@@ -451,8 +446,8 @@ body .site-inner {
    blog arrived and posts needed a visible way to the blog and home.
    No burger: with three short items the menu fits on one line on phones too,
    so the toggle is hidden and the menu is always shown. Twenty Sixteen's second
-   copy of the menu inside the footer stays hidden (the footer has its own row,
-   built from the same menu by vfc_footer_nav_row()). */
+   copy of the menu inside the footer stays hidden (the footer has its own
+   "Pages" column, built from the same menu by vfc_footer_html()). */
 .menu-toggle,
 .site-footer .main-navigation,
 .site-footer .site-header-menu {
@@ -494,26 +489,6 @@ body .site-inner {
     padding-bottom: 24px !important;
 }
 
-
-
-/* Footer separators: middle dot (·) instead of the theme's slash (/).
-   Higher specificity than the theme rule so it actually overrides. */
-.site-footer .site-info span[role=separator]::before {
-    content: '\00b7' !important;
-}
-
-/* The theme also puts a slash after the footer site-title; make it a dot too. */
-.site-footer .site-title::after {
-    content: '\00b7' !important;
-}
-
-/* Nav row (Home · How It Works · Privacy Policy · dark-mode switch) on its own
-   line above the credit text. Echoed from the credits hook before anything else,
-   so being a block is all it takes to claim the first line; the small bottom
-   margin keeps it visually tied to the credit line rather than floating free. */
-.vfc-footer-nav {
-    margin-bottom: 6px;
-}
 
 
 /* -------------------------------------------------------------------------
@@ -871,5 +846,106 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
     .site .embed-privacy-inner::before {
         transition: none;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Footer (v0.31.0): three columns + bottom bar, printed by vfc_footer_html()
+   from the twentysixteen_credits hook. The theme's own .site-info items after
+   it (site title, privacy link, "Proudly powered by WordPress") are hidden.
+   ------------------------------------------------------------------------- */
+.site-footer .site-info > .site-title,
+.site-footer .site-info > .privacy-policy-link,
+.site-footer .site-info > .imprint,
+.site-footer .site-info > span[role=separator] {
+    display: none;
+}
+.site-footer .site-info {
+    width: 100%;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.vfc-footer-cols {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1.3fr;
+    gap: 28px 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--vfc-border);
+}
+.vfc-footer-col p {
+    margin: 0 0 10px;
+    color: var(--vfc-text-muted);
+}
+.site-info .vfc-footer-heading {
+    color: var(--vfc-text);
+    font-family: Montserrat, "Helvetica Neue", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.vfc-footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.vfc-footer-links li {
+    margin: 0 0 6px;
+}
+.site-info .vfc-footer-links a {
+    color: var(--vfc-text);
+}
+.site-info .vfc-footer-links a:hover,
+.site-info .vfc-footer-links a:focus {
+    color: var(--vfc-link-hover);
+}
+.site-info a.vfc-footer-button {
+    display: inline-block;
+    margin-top: 2px;
+    padding: 6px 14px;
+    border: 1px solid var(--vfc-accent);
+    border-radius: 999px;
+    color: var(--vfc-link);
+    font-weight: 700;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+.site-info a.vfc-footer-button:hover,
+.site-info a.vfc-footer-button:focus {
+    background-color: var(--vfc-accent);
+    color: var(--vfc-on-accent);
+}
+.vfc-footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--vfc-border);
+    font-size: 12px;
+    color: var(--vfc-text-muted);
+}
+.vfc-footer-bottom span,
+.site-info .vfc-footer-bottom a {
+    color: var(--vfc-text-muted);
+}
+.site-info .vfc-footer-bottom a:hover,
+.site-info .vfc-footer-bottom a:focus {
+    color: var(--vfc-link-hover);
+}
+.vfc-footer-toggle {
+    margin-left: auto;
+}
+@media (max-width: 700px) {
+    .vfc-footer-cols {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+    .vfc-footer-bottom {
+        flex-direction: column;
+    }
+    .vfc-footer-toggle {
+        margin-left: 0;
+        margin-top: 6px;
     }
 }
