@@ -3,7 +3,7 @@
  * Plugin Name: Video Fact Checker
  * Plugin URI: https://github.com/nickweisser/video-fact-checker
  * Description: Transcribe and fact-check videos from social media
- * Version: 0.31.1
+ * Version: 0.32.0
  * Author: Nick Weisser
  * Author URI: https://gravatar.com/nickweisser
  * License: GPL v2 or later
@@ -31,7 +31,7 @@ if (!defined('ABSPATH')) {
 define('VFC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('VFC_PLUGIN_URL', plugin_dir_url(__FILE__));
 // Keep in sync with the "Version:" plugin header above (single source for display).
-define('VFC_VERSION', '0.31.1');
+define('VFC_VERSION', '0.32.0');
 // Bump when the DB schema changes so existing installs migrate on the next load.
 define('VFC_DB_VERSION', 13);
 
@@ -138,6 +138,64 @@ add_action('wp_head', function() {
 }, 0);
 
 /**
+ * Partner links in the footer (v0.32.0). Edited in Appearance → Menus as a
+ * menu assigned to the location "Footer partner links":
+ *   - Navigation Label  = title ("Web hosting with an MCP server")
+ *   - Description       = subtitle (enable "Description" in Screen Options)
+ *   - Title Attribute   = partner name, used as the logo's alt text
+ *   - CSS Classes       = vfc-logo-<file>, picks assets/img/partners/<file>.svg|png
+ * Each page load shows 2 random entries; links get rel="sponsored noopener".
+ */
+add_action('after_setup_theme', function() {
+    register_nav_menus(['vfc_partners' => __('Footer partner links', 'video-fact-checker')]);
+}, 20);
+
+function vfc_footer_partners_html($count = 2) {
+    $locations = get_nav_menu_locations();
+    if (empty($locations['vfc_partners'])) {
+        return '';
+    }
+    $items = array_values(array_filter((array) wp_get_nav_menu_items($locations['vfc_partners']), function($item) {
+        return (int) $item->menu_item_parent === 0 && !empty($item->url);
+    }));
+    if (!$items) {
+        return '';
+    }
+    shuffle($items);
+    $items = array_slice($items, 0, $count);
+
+    $html = '<div class="vfc-partners">';
+    foreach ($items as $item) {
+        $logo = '';
+        $slug = '';
+        foreach ((array) $item->classes as $class) {
+            if (preg_match('/^vfc-logo-([a-z0-9-]+)$/', (string) $class, $m)) {
+                $slug = $m[1];
+            }
+        }
+        if ($slug !== '') {
+            foreach (['svg', 'png'] as $ext) {
+                if (file_exists(VFC_PLUGIN_DIR . "assets/img/partners/{$slug}.{$ext}")) {
+                    $alt = $item->attr_title !== '' ? $item->attr_title : ucfirst($slug);
+                    $logo = '<span class="vfc-partner-logo vfc-partner-logo--' . esc_attr($slug) . '">'
+                        . '<img src="' . esc_url(plugins_url("assets/img/partners/{$slug}.{$ext}", __FILE__)) . '" alt="' . esc_attr($alt) . '" loading="lazy"></span>';
+                    break;
+                }
+            }
+        }
+        $html .= '<a class="vfc-partner" href="' . esc_url($item->url) . '" rel="sponsored noopener" target="_blank">'
+            . $logo
+            . '<span class="vfc-partner-text"><strong>' . esc_html($item->title) . '</strong>'
+            . ($item->description !== '' ? '<span>' . esc_html($item->description) . '</span>' : '')
+            . '</span></a>';
+    }
+    $html .= '</div><p class="vfc-partners-note">'
+        . esc_html__('Partner links: if you sign up through one, Openstream earns a commission. It costs you nothing extra.', 'video-fact-checker')
+        . '</p>';
+    return $html;
+}
+
+/**
  * Footer (v0.31.0): three columns plus a small bottom bar, replacing the two
  * dot-separated text lines. Desktop:
  *
@@ -220,16 +278,26 @@ function vfc_footer_html() {
             <p class="vfc-footer-heading"><?php esc_html_e('Pages', 'video-fact-checker'); ?></p>
             <?php echo $pages; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts ?>
         </nav>
+        <?php $partners = vfc_footer_partners_html(2); ?>
+        <?php if ($partners !== '') : ?>
+        <div class="vfc-footer-col vfc-footer-col--partners">
+            <p class="vfc-footer-heading"><?php esc_html_e('Recommended', 'video-fact-checker'); ?></p>
+            <?php echo $partners; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts ?>
+        </div>
+        <?php else : ?>
         <div class="vfc-footer-col">
             <p class="vfc-footer-heading">Openstream</p>
             <p><?php esc_html_e('Want an AI tool like this for your organization?', 'video-fact-checker'); ?></p>
             <p><a class="vfc-footer-button" href="<?php echo esc_url($contact); ?>"><?php esc_html_e('Talk to Openstream', 'video-fact-checker'); ?> &rarr;</a></p>
         </div>
+        <?php endif; ?>
     </div>
     <div class="vfc-footer-bottom">
-        <span><a href="<?php echo esc_url($release); ?>"><?php echo esc_html(sprintf('v%s (Beta)', $version)); ?></a></span>
-        <span><?php echo esc_html('Analysis: ' . $model . ($cutoff ? ', knowledge until ' . $cutoff : '')); ?></span>
-        <span><?php echo esc_html('Built with WordPress & ' . $claude); ?></span>
+        <div class="vfc-footer-meta">
+            <span><a href="<?php echo esc_url($release); ?>"><?php echo esc_html(sprintf('v%s (Beta)', $version)); ?></a></span>
+            <span><?php echo esc_html('Analysis: ' . $model . ($cutoff ? ', knowledge until ' . $cutoff : '')); ?></span>
+            <span><?php echo 'Made by <a href="' . esc_url($contact) . '">Openstream</a> with WordPress &amp; ' . esc_html($claude); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped parts ?></span>
+        </div>
         <span class="vfc-footer-toggle"><?php echo $toggle; // phpcs:ignore WordPress.Security.EscapeOutput -- static markup ?></span>
     </div>
 </div>
