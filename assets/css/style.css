@@ -792,3 +792,35 @@ html { scroll-behavior: smooth; }
 .site .post-navigation div + div {
     border-color: var(--vfc-border);
 }
+
+/* Embed Privacy placeholders (videos in blog posts): the plugin's default is
+   white text on a near-black overlay, which shouts. Calm it down with the
+   site's surface/muted colours; works in light and dark mode. ".site" beats
+   the plugin's own selectors. */
+.site .embed-privacy-container {
+    border: 1px solid var(--vfc-border);
+    border-radius: 6px;
+    overflow: hidden;
+}
+.site .embed-privacy-overlay {
+    background-color: var(--vfc-surface);
+    color: var(--vfc-text-muted);
+}
+.site .embed-privacy-overlay label,
+.site .embed-privacy-overlay p,
+.site .embed-privacy-container a {
+    color: var(--vfc-text-muted);
+}
+.site .embed-privacy-overlay:hover,
+.site .embed-privacy-container:focus-within .embed-privacy-overlay {
+    background-color: var(--vfc-surface);
+    color: var(--vfc-text);
+}
+.site .embed-privacy-overlay:hover label,
+.site .embed-privacy-overlay:hover p,
+.site .embed-privacy-container:focus-within .embed-privacy-overlay label,
+.site .embed-privacy-container:focus-within .embed-privacy-overlay p,
+.site .embed-privacy-container a:hover,
+.site .embed-privacy-container a:focus {
+    color: var(--vfc-text) !important;
+}
