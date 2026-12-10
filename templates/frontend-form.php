@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
         </div>
 
         <div class="form-actions">
-            <button type="submit" id="analyze-btn">Fact check video</button>
+            <button type="submit" id="analyze-btn" class="vfc-cta">Fact check video</button>
         </div>
 
         <div id="progress-container" style="display: none;">

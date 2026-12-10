@@ -191,25 +191,28 @@ body .site-inner {
     color: var(--vfc-text-muted);
 }
 
+/* Start button: same CTA look as the blog buttons (see .vfc-cta below).
+   The space above it leaves room for the 18px ring pulse, so it never runs
+   over the URL field. */
+.form-actions {
+    margin-top: 22px;
+}
 #analyze-btn {
-    background: var(--vfc-accent);
-    color: var(--vfc-on-accent);
-    padding: 10px 20px;
     border: none;
-    border-radius: 4px;
     cursor: pointer;
     font-size: 16px;
-    transition: background 0.3s ease;
 }
-
-#analyze-btn:hover {
-    background: var(--vfc-accent-hover);
-}
-
-#analyze-btn:disabled {
+#analyze-btn:disabled,
+#analyze-btn:disabled:hover {
     background: var(--vfc-border-strong);
     color: var(--vfc-text-muted);
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+    animation: none;
+}
+#analyze-btn:disabled::after {
+    animation: none;
 }
 
 /* Progress Section */
@@ -695,10 +698,12 @@ html { scroll-behavior: smooth; }
    openstream.ch's .os-cta: two soft rings pulse out when the button scrolls
    into view, then a light sheen sweeps across it every few seconds; hover
    lifts it a little. Use a core Button block with the class "vfc-cta-button"
-   (Advanced → Additional CSS class). js/video-fact-checker.js adds .is-live
+   (Advanced → Additional CSS class), or the class "vfc-cta" on any button or
+   link (the start button on the home page has it). js/video-fact-checker.js adds .is-live
    once the button is visible. Colours come from the --vfc-* variables, so it
    follows light and dark mode.
    ------------------------------------------------------------------------- */
+.vfc-cta,
 .entry-content .wp-block-button.vfc-cta-button .wp-block-button__link {
     position: relative;
     overflow: hidden;
@@ -715,6 +720,7 @@ html { scroll-behavior: smooth; }
                 box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
                 background 0.3s ease;
 }
+.vfc-cta::after,
 .entry-content .wp-block-button.vfc-cta-button .wp-block-button__link::after {
     content: "";
     position: absolute;
@@ -724,12 +730,16 @@ html { scroll-behavior: smooth; }
         color-mix(in srgb, var(--vfc-on-accent) 35%, transparent) 50%, transparent 65%);
     transform: translateX(-120%);
 }
+.vfc-cta.is-live,
 .entry-content .wp-block-button.vfc-cta-button .wp-block-button__link.is-live {
     animation: vfc-cta-ring 1.6s ease-out 2;
 }
+.vfc-cta.is-live::after,
 .entry-content .wp-block-button.vfc-cta-button .wp-block-button__link.is-live::after {
     animation: vfc-cta-sheen 6s ease-in-out 1.2s infinite;
 }
+.vfc-cta:hover,
+.vfc-cta:focus-visible,
 .entry-content .wp-block-button.vfc-cta-button .wp-block-button__link:hover,
 .entry-content .wp-block-button.vfc-cta-button .wp-block-button__link:focus-visible {
     background: var(--vfc-accent-hover);
@@ -746,6 +756,8 @@ html { scroll-behavior: smooth; }
     100%    { transform: translateX(120%); }
 }
 @media (prefers-reduced-motion: reduce) {
+    .vfc-cta,
+    .vfc-cta::after,
     .entry-content .wp-block-button.vfc-cta-button .wp-block-button__link,
     .entry-content .wp-block-button.vfc-cta-button .wp-block-button__link::after {
         animation: none !important;
