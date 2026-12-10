@@ -3,7 +3,7 @@
  * Plugin Name: Video Fact Checker
  * Plugin URI: https://github.com/nickweisser/video-fact-checker
  * Description: Transcribe and fact-check videos from social media
- * Version: 0.29.0
+ * Version: 0.30.0
  * Author: Nick Weisser
  * Author URI: https://gravatar.com/nickweisser
  * License: GPL v2 or later
@@ -31,9 +31,9 @@ if (!defined('ABSPATH')) {
 define('VFC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('VFC_PLUGIN_URL', plugin_dir_url(__FILE__));
 // Keep in sync with the "Version:" plugin header above (single source for display).
-define('VFC_VERSION', '0.29.0');
+define('VFC_VERSION', '0.30.0');
 // Bump when the DB schema changes so existing installs migrate on the next load.
-define('VFC_DB_VERSION', 12);
+define('VFC_DB_VERSION', 13);
 
 // Autoloader fallback if Composer is not installed
 spl_autoload_register(function ($class) {
@@ -313,6 +313,7 @@ register_activation_hook(__FILE__, function() {
     
     // Create/upgrade the fact check cache table (includes cost columns).
     VideoFactChecker\CacheManager::ensure_schema();
+    VideoFactChecker\UsageLog::ensure_schema();
     update_option('vfc_db_version', VFC_DB_VERSION);
     VideoFactChecker\PrivateStorage::migrate_legacy_files();
 
@@ -424,6 +425,8 @@ add_action('init', function() {
 add_action('init', function() {
     if ((int) get_option('vfc_db_version', 0) < VFC_DB_VERSION) {
         VideoFactChecker\CacheManager::ensure_schema();
+        // v13 (0.30.0): usage events for the monthly roundup.
+        VideoFactChecker\UsageLog::ensure_schema();
         update_option('vfc_db_version', VFC_DB_VERSION);
 
         // v12 (0.27.0): move the log (+ .log.1), cookies.txt and temp/ out of
@@ -574,6 +577,12 @@ function vfc_template_redirect() {
         });
 
         vfc_emit_share_meta_tags($vfc_meta_result, home_url('/share/' . $short_url . '/'));
+
+        // Count human views (bots, admins and HEAD requests are skipped).
+        VideoFactChecker\UsageLog::record_share_view(
+            $short_url,
+            isset($vfc_meta_result->platform) ? (string) $vfc_meta_result->platform : ''
+        );
 
         // Load the shared result
         $content = do_shortcode("[video_fact_checker_result url_id='" . esc_attr($short_url) . "']");

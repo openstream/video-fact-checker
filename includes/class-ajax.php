@@ -106,6 +106,11 @@ class Ajax {
         }
 
         $this->logger->log("Preflight declined {$url}: " . $rejection->get_technical());
+        UsageLog::record('declined', [
+            'platform' => 'youtube',
+            'country'  => Geo::current_country_code(),
+            'detail'   => $rejection->get_technical(),
+        ]);
         // Once per video per 6 h (like the probe cache), within the notification
         // allowance: a cached decline must not become a Slack flood (#12).
         if ((new BotGuard($this->logger))->claim_notification('declined', $video_id, 6 * HOUR_IN_SECONDS)) {
@@ -302,6 +307,7 @@ class Ajax {
             $url_rejection = UrlGuard::rejection($url);
             if ($url_rejection !== '') {
                 $this->logger->log("URL rejected: " . $url_rejection, 'error');
+                UsageLog::record('invalid_url', ['country' => $country_code, 'detail' => UsageLog::host_of($url)]);
                 wp_send_json_error(['code' => 'invalid_url', 'message' => $url_rejection]);
                 return;
             }
@@ -331,6 +337,11 @@ class Ajax {
                         }
                     }
                     $cached_row = $cache_manager->get_by_short_url($cached_result['short_url']);
+                    UsageLog::record('cache_hit', [
+                        'platform'  => VideoProcessor::detect_platform($url),
+                        'country'   => $country_code,
+                        'short_url' => $cached_result['short_url'],
+                    ]);
                     // A cache hit passes no other limit, so its Slack note has its
                     // own: once per video and visitor per day, plus caps (#12).
                     if ($guard->claim_notification('cache-hit', $url, DAY_IN_SECONDS, true)) {
@@ -371,6 +382,10 @@ class Ajax {
             $limit_message = $guard->claim_fresh_check();
             if ($limit_message !== '') {
                 $this->set_status('error');
+                UsageLog::record('rate_limited', [
+                    'platform' => VideoProcessor::detect_platform($url),
+                    'country'  => $country_code,
+                ]);
                 wp_send_json_error(['code' => 'rate_limited', 'message' => $limit_message]);
                 return;
             }
@@ -490,6 +505,11 @@ class Ajax {
                 if (!$short_url) {
                     throw new \Exception("Failed to cache result");
                 }
+                UsageLog::record('fresh', [
+                    'platform'  => VideoProcessor::detect_platform($url),
+                    'country'   => $country_code,
+                    'short_url' => $short_url,
+                ]);
             } else {
                 $this->logger->log("Skipping cache storage due to nocache parameter");
                 // Generate a temporary short URL for display purposes
@@ -595,6 +615,11 @@ class Ajax {
             } elseif ($stage === 'Too little speech') {
                 $code = 'no_speech';
             }
+            UsageLog::record($code !== '' ? $code : 'error', [
+                'platform' => isset($url) ? VideoProcessor::detect_platform($url) : '',
+                'country'  => $country_code,
+                'detail'   => $stage,
+            ]);
             wp_send_json_error([
                 'code' => $code,
                 'message' => $user_message . ' (Ref: ' . $ref . ')'
