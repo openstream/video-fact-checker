@@ -254,7 +254,14 @@ add_filter('the_content', function($content) {
     if (!vfc_is_blog_index_loop()) {
         return $content;
     }
-    return '<p class="vfc-blog-more"><a href="' . esc_url(get_permalink()) . '">'
+    // Teaser: the theme already prints the post excerpt (entry-summary) when one
+    // is set. Without one, fall back to the start of the post's own text.
+    $teaser = '';
+    if (!has_excerpt()) {
+        $teaser = '<p class="vfc-blog-teaser">'
+            . esc_html(wp_trim_words(wp_strip_all_tags(strip_shortcodes($content)), 40)) . '</p>';
+    }
+    return $teaser . '<p class="vfc-blog-more"><a href="' . esc_url(get_permalink()) . '">'
         . esc_html__('Read the full roundup', 'video-fact-checker') . ' &rarr;</a></p>';
 }, 20);
 

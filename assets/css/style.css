@@ -1003,3 +1003,8 @@ html { scroll-behavior: smooth; }
     font-size: 18px;
     line-height: 1.55;
 }
+.vfc-blog-teaser {
+    color: var(--vfc-text-muted);
+    font-size: 18px;
+    line-height: 1.55;
+}
