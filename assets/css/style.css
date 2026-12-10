@@ -900,7 +900,8 @@ html { scroll-behavior: smooth; }
 }
 .vfc-footer-cols {
     display: grid;
-    grid-template-columns: 1fr 0.7fr 2fr;
+    grid-template-columns: 1fr 1.15fr;
+    column-gap: 56px;
     gap: 28px 40px;
     padding-top: 28px;
     border-top: 1px solid var(--vfc-border);
@@ -918,8 +919,13 @@ html { scroll-behavior: smooth; }
     text-transform: uppercase;
 }
 .vfc-footer-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+    gap: 0 24px;
     list-style: none;
-    margin: 0;
+    margin: 14px 0 0;
     padding: 0;
 }
 .vfc-footer-links li {
@@ -972,7 +978,7 @@ html { scroll-behavior: smooth; }
 .vfc-footer-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 24px;
+    gap: 4px 20px;
 }
 @media (max-width: 700px) {
     .vfc-footer-cols {
@@ -1065,15 +1071,16 @@ img.vfc-stats-graphic {
    by side, logo on a white box (logos are made for white), title, subtitle. */
 .vfc-partners {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    grid-template-columns: 1fr;
+    gap: 10px;
     margin-bottom: 8px;
 }
 .site-info a.vfc-partner {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 12px;
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
     border: 1px solid var(--vfc-border);
     border-radius: 10px;
     color: var(--vfc-text);
@@ -1083,14 +1090,13 @@ img.vfc-stats-graphic {
 .site-info a.vfc-partner:hover,
 .site-info a.vfc-partner:focus-visible {
     border-color: var(--vfc-accent);
-    transform: translateY(-2px);
     color: var(--vfc-text);
 }
 .vfc-partner-logo {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 40px;
+    height: 44px;
     padding: 0 10px;
     border-radius: 6px;
     background: #fff;
@@ -1125,7 +1131,7 @@ img.vfc-stats-graphic {
     margin: 0;
 }
 @media (max-width: 700px) {
-    .vfc-partners {
-        grid-template-columns: 1fr;
+    .site-info a.vfc-partner {
+        grid-template-columns: 96px 1fr;
     }
 }

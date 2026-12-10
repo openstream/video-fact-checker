@@ -199,13 +199,13 @@ function vfc_footer_partners_html($count = 2) {
  * Footer (v0.31.0): three columns plus a small bottom bar, replacing the two
  * dot-separated text lines. Desktop:
  *
- *   VIDEO FACT CHECKER        PAGES             OPENSTREAM
- *   What the tool does.       Home              Want an AI tool like this?
- *                             Blog              [Talk to Openstream →]
- *                             How It Works
- *                             Privacy Policy
+ *   VIDEO FACT CHECKER              RECOMMENDED (v0.32.0)
+ *   What the tool does.             [logo] partner card 1
+ *   Home          Privacy Policy    [logo] partner card 2
+ *   Blog          Sitemap           commission note
+ *   How It Works
  *   ─────────────────────────────────────────────────────────────────
- *   v0.31.0 (Beta)   Analysis: <model>, knowledge until <cutoff>   Built with WordPress & Claude <model>   Dark mode
+ *   v0.32.0 (Beta)   Analysis: <model>, knowledge until <cutoff>   Made by Openstream with WordPress & Claude <model>   [Dark mode]
  *
  * On phones the columns stack. Everything is printed from the theme's
  * `twentysixteen_credits` hook; the rest of the theme's .site-info (site title,
@@ -273,11 +273,10 @@ function vfc_footer_html() {
         <div class="vfc-footer-col">
             <p class="vfc-footer-heading"><?php echo esc_html(get_bloginfo('name')); ?></p>
             <p><?php esc_html_e('AI fact checks for videos from YouTube, TikTok, Instagram, X and more. Free, no sign-up.', 'video-fact-checker'); ?></p>
+            <nav aria-label="<?php esc_attr_e('Footer', 'video-fact-checker'); ?>">
+                <?php echo $pages; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts ?>
+            </nav>
         </div>
-        <nav class="vfc-footer-col" aria-label="<?php esc_attr_e('Footer', 'video-fact-checker'); ?>">
-            <p class="vfc-footer-heading"><?php esc_html_e('Pages', 'video-fact-checker'); ?></p>
-            <?php echo $pages; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts ?>
-        </nav>
         <?php $partners = vfc_footer_partners_html(2); ?>
         <?php if ($partners !== '') : ?>
         <div class="vfc-footer-col vfc-footer-col--partners">
