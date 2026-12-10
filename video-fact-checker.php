@@ -175,6 +175,11 @@ function vfc_footer_html() {
     if ($privacy_url !== '') {
         $links[] = '<a href="' . esc_url($privacy_url) . '">' . esc_html(get_the_title((int) get_option('wp_page_for_privacy_policy'))) . '</a>';
     }
+    // Sitemap (Rank Math's index, rendered readable in the browser by its XSL).
+    // Footer only, not in the menu, so it doesn't show up in the header.
+    if (class_exists('RankMath')) {
+        $links[] = '<a href="' . esc_url(home_url('/sitemap_index.xml')) . '">' . esc_html__('Sitemap', 'video-fact-checker') . '</a>';
+    }
     $pages = '<ul class="vfc-footer-links"><li>' . implode('</li><li>', $links) . '</li></ul>';
 
     // The site's business value is leads for Openstream (AdSense was ruled out
