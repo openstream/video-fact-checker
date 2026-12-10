@@ -640,7 +640,36 @@ html { scroll-behavior: smooth; }
    forced: it is an <a href="#">, and some UAs would otherwise not show a
    pointer. */
 .site-info .vfc-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border: 1px solid var(--vfc-border-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--vfc-text-muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    text-transform: none;
+    letter-spacing: 0;
     cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.site-info .vfc-theme-toggle:hover,
+.site-info .vfc-theme-toggle:focus-visible {
+    border-color: var(--vfc-accent);
+    background: var(--vfc-surface);
+    color: var(--vfc-text);
+}
+.site-info .vfc-theme-toggle > span {
+    align-items: center;
+    gap: 6px;
+}
+.vfc-theme-icon {
+    width: 14px;
+    height: 14px;
+    flex: none;
 }
 
 /* Show the label for the mode you would switch TO: "Dark mode" while light,
@@ -650,6 +679,9 @@ html { scroll-behavior: smooth; }
    Light is the base state; the two dark selectors mirror the theming above:
    an explicit data-vfc-theme="dark", or the system preference when the visitor
    has not explicitly chosen light. */
+.vfc-theme-label-dark {
+    display: inline-flex;
+}
 .vfc-theme-label-light {
     display: none;
 }
@@ -657,14 +689,14 @@ html { scroll-behavior: smooth; }
     display: none;
 }
 :root[data-vfc-theme="dark"] .vfc-theme-label-light {
-    display: inline;
+    display: inline-flex;
 }
 @media (prefers-color-scheme: dark) {
     :root:not([data-vfc-theme="light"]) .vfc-theme-label-dark {
         display: none;
     }
     :root:not([data-vfc-theme="light"]) .vfc-theme-label-light {
-        display: inline;
+        display: inline-flex;
     }
 }
 
@@ -918,6 +950,7 @@ html { scroll-behavior: smooth; }
 .vfc-footer-bottom {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 4px 24px;
     margin-top: 24px;
     padding-top: 16px;

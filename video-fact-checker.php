@@ -3,7 +3,7 @@
  * Plugin Name: Video Fact Checker
  * Plugin URI: https://github.com/nickweisser/video-fact-checker
  * Description: Transcribe and fact-check videos from social media
- * Version: 0.31.0
+ * Version: 0.31.1
  * Author: Nick Weisser
  * Author URI: https://gravatar.com/nickweisser
  * License: GPL v2 or later
@@ -31,7 +31,7 @@ if (!defined('ABSPATH')) {
 define('VFC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('VFC_PLUGIN_URL', plugin_dir_url(__FILE__));
 // Keep in sync with the "Version:" plugin header above (single source for display).
-define('VFC_VERSION', '0.31.0');
+define('VFC_VERSION', '0.31.1');
 // Bump when the DB schema changes so existing installs migrate on the next load.
 define('VFC_DB_VERSION', 13);
 
@@ -194,12 +194,14 @@ function vfc_footer_html() {
 
     // Dark-mode switch: both labels are in the HTML and CSS shows the one that
     // matches the active theme (system preference or the visitor's saved choice,
-    // which the server can't know). The click handler in video-fact-checker.js
-    // binds on .vfc-theme-toggle and preventDefault()s the href="#".
-    $toggle = '<a class="vfc-theme-toggle" href="#" role="button">'
-        . '<span class="vfc-theme-label-dark">' . esc_html__('Dark mode', 'video-fact-checker') . '</span>'
-        . '<span class="vfc-theme-label-light">' . esc_html__('Light mode', 'video-fact-checker') . '</span>'
-        . '</a>';
+    // which the server can't know). A real <button> with a moon/sun icon; the
+    // click handler in video-fact-checker.js binds on .vfc-theme-toggle.
+    $moon = '<svg class="vfc-theme-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg>';
+    $sun = '<svg class="vfc-theme-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>';
+    $toggle = '<button type="button" class="vfc-theme-toggle">'
+        . '<span class="vfc-theme-label-dark">' . $moon . esc_html__('Dark mode', 'video-fact-checker') . '</span>'
+        . '<span class="vfc-theme-label-light">' . $sun . esc_html__('Light mode', 'video-fact-checker') . '</span>'
+        . '</button>';
 
     ob_start();
     ?>
