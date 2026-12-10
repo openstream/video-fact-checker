@@ -295,12 +295,12 @@ add_filter('gettext', function($translation, $text, $domain) {
         $claude = $model !== '' ? ('Claude ' . $model) : 'Claude';
         // "Openstream" links to the company site; %s stays for "WordPress".
         $openstream = '<a href="https://www.openstream.ch">Openstream</a>';
-        // Third footer line: the site's real business value is leads for Openstream
+        // Pitch after the credit, " · "-separated: the site's real business value is leads for Openstream
         // (AdSense was ruled out on 2026-12-10: too little traffic, and Google bans
         // ads next to unreviewed auto-generated content like the /share/ pages).
         // The UTM tag makes these visits visible in openstream.ch's analytics.
         $contact = 'https://www.openstream.ch/kontakt?utm_source=video-fact-checker&utm_medium=referral&utm_campaign=footer';
-        $pitch = '<span class="vfc-footer-pitch">Want an AI tool like this for your organization? '
+        $pitch = ' <span role="separator" aria-hidden="true"></span> <span class="vfc-footer-pitch">Want an AI tool like this for your organization? '
             . '<a href="' . esc_url($contact) . '">Talk to Openstream</a></span>';
         return 'Made by ' . $openstream . ' with %s &amp; ' . esc_html($claude) . $pitch;
     }

@@ -485,11 +485,6 @@ body .site-inner {
     margin-bottom: 6px;
 }
 
-/* Openstream pitch: own line below the credit text. */
-.vfc-footer-pitch {
-    display: block;
-    margin-top: 6px;
-}
 
 /* -------------------------------------------------------------------------
    "Recently fact-checked" list under the form on the home page.
