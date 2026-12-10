@@ -352,3 +352,28 @@ jQuery(document).ready(function($) {
 
     console.log('Video Fact Checker setup complete');
 });
+// Call-to-action buttons (core Button block with class "vfc-cta-button"):
+// start the ring + sheen animation once the button is visible, like
+// openstream.ch's .os-cta. Without IntersectionObserver they simply stay static.
+(function () {
+    function setup() {
+        var links = document.querySelectorAll('.wp-block-button.vfc-cta-button .wp-block-button__link');
+        if (!links.length || !('IntersectionObserver' in window)) {
+            return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    io.unobserve(entry.target);
+                    setTimeout(function () { entry.target.classList.add('is-live'); }, 600);
+                }
+            });
+        }, { threshold: 0.6 });
+        links.forEach(function (link) { io.observe(link); });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setup);
+    } else {
+        setup();
+    }
+})();

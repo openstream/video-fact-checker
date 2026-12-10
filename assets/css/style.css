@@ -443,22 +443,49 @@ body .site-inner {
     font-size: 13px;
 }
 
-/* No header navigation at all. The site has exactly two pages, so the menu
-   (Home / How It Works) earned its keep less than the vertical space it cost —
-   both links now live in the footer credits instead (vfc_footer_nav_links()).
-   Hide the menu, its mobile burger, and the theme's second copy of the menu that
-   Twenty Sixteen renders inside the footer on small screens. */
+/* Header navigation = the theme's "Primary Menu" location (Appearance → Menus,
+   menu "Main Nav": Home · Blog · How It Works). Back since v0.30.0, when the
+   blog arrived and posts needed a visible way to the blog and home.
+   No burger: with three short items the menu fits on one line on phones too,
+   so the toggle is hidden and the menu is always shown. Twenty Sixteen's second
+   copy of the menu inside the footer stays hidden (the footer has its own row,
+   built from the same menu by vfc_footer_nav_row()). */
 .menu-toggle,
-.site-header-menu,
-.main-navigation,
 .site-footer .main-navigation,
 .site-footer .site-header-menu {
     display: none !important;
 }
-
-/* With the menu gone, Twenty Sixteen's header padding (84px top and bottom at
-   >= 61.5625em, plus the menu's own 28px margins) left a large empty gap above
-   the H1. Tighten it; the header now holds nothing but that padding. */
+.site-header-menu {
+    display: block !important;
+    margin: 0 !important;
+}
+.site-header .main-navigation ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+    margin: 0;
+    border: 0;
+}
+.site-header .main-navigation li {
+    border: 0;
+}
+/* The theme's clearfix pseudo-elements would become flex items and shift the
+   first link right by one gap. */
+.site-header .main-navigation ul::before,
+.site-header .main-navigation ul::after {
+    display: none;
+}
+.site-header .main-navigation a {
+    padding: 4px 0;
+    font-size: 15px;
+}
+.site-header .main-navigation .current-menu-item > a,
+.site-header .main-navigation .current_page_parent > a {
+    color: var(--vfc-text);
+    font-weight: 700;
+}
+/* The header holds only the menu (the site title is hidden in the customizer),
+   so keep Twenty Sixteen's large header padding tight. */
 .site-header {
     padding-top: 24px !important;
     padding-bottom: 24px !important;
@@ -661,4 +688,95 @@ html { scroll-behavior: smooth; }
     :root:not([data-vfc-theme="light"]) .vfc-theme-label-light {
         display: inline;
     }
+}
+
+/* -------------------------------------------------------------------------
+   Call-to-action button ("Read the fact check" in blog posts), modelled on
+   openstream.ch's .os-cta: two soft rings pulse out when the button scrolls
+   into view, then a light sheen sweeps across it every few seconds; hover
+   lifts it a little. Use a core Button block with the class "vfc-cta-button"
+   (Advanced → Additional CSS class). js/video-fact-checker.js adds .is-live
+   once the button is visible. Colours come from the --vfc-* variables, so it
+   follows light and dark mode.
+   ------------------------------------------------------------------------- */
+.entry-content .wp-block-button.vfc-cta-button .wp-block-button__link {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: inline-block;
+    padding: 0.6em 1.3em;
+    border-radius: 999px;
+    background: var(--vfc-accent);
+    color: var(--vfc-on-accent);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: none; /* Twenty Sixteen underlines .entry-content links via box-shadow */
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                background 0.3s ease;
+}
+.entry-content .wp-block-button.vfc-cta-button .wp-block-button__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 35%,
+        color-mix(in srgb, var(--vfc-on-accent) 35%, transparent) 50%, transparent 65%);
+    transform: translateX(-120%);
+}
+.entry-content .wp-block-button.vfc-cta-button .wp-block-button__link.is-live {
+    animation: vfc-cta-ring 1.6s ease-out 2;
+}
+.entry-content .wp-block-button.vfc-cta-button .wp-block-button__link.is-live::after {
+    animation: vfc-cta-sheen 6s ease-in-out 1.2s infinite;
+}
+.entry-content .wp-block-button.vfc-cta-button .wp-block-button__link:hover,
+.entry-content .wp-block-button.vfc-cta-button .wp-block-button__link:focus-visible {
+    background: var(--vfc-accent-hover);
+    color: var(--vfc-on-accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--vfc-accent) 80%, transparent);
+}
+@keyframes vfc-cta-ring {
+    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--vfc-accent) 55%, transparent); }
+    100% { box-shadow: 0 0 0 18px transparent; }
+}
+@keyframes vfc-cta-sheen {
+    0%, 70% { transform: translateX(-120%); }
+    100%    { transform: translateX(120%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .entry-content .wp-block-button.vfc-cta-button .wp-block-button__link,
+    .entry-content .wp-block-button.vfc-cta-button .wp-block-button__link::after {
+        animation: none !important;
+        transition: none;
+    }
+}
+
+/* Blog (since v0.30.0): Twenty Sixteen hardcodes the post-title link colour
+   (#1a1a1a) and the meta line colour (#686868), which vanish in dark mode. ".site" beats the theme's
+   own selectors, which load after this stylesheet. */
+.site .entry-title a {
+    color: var(--vfc-text);
+    box-shadow: none;
+}
+.site .entry-title a:hover,
+.site .entry-title a:focus {
+    color: var(--vfc-link-hover);
+}
+.site .entry-footer,
+.site .entry-footer a,
+.site .post-navigation .meta-nav {
+    color: var(--vfc-text-muted);
+}
+.site .entry-footer a:hover,
+.site .entry-footer a:focus {
+    color: var(--vfc-link-hover);
+}
+.site .post-navigation a .post-title {
+    color: var(--vfc-text);
+}
+.site .post-navigation,
+.site .post-navigation div + div {
+    border-color: var(--vfc-border);
 }

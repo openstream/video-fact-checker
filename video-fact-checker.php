@@ -154,21 +154,30 @@ add_action('wp_head', function() {
  * flag is up, the `home_url` filter below rewrites every home URL to the GitHub
  * tag, which would silently turn this Home link into a GitHub link.
  *
- * The privacy link is rendered here too, so all three nav links sit together;
+ * The menu links come from the "Primary Menu" location (same as the header).
+ * The privacy link is rendered here too, so all nav links sit together;
  * the theme's own copy (printed after the site-title) is suppressed via the
- * `the_privacy_policy_link` filter below. "How It Works" is looked up by page
- * path so it survives a rename, and is skipped if the page is missing.
+ * `the_privacy_policy_link` filter below.
  */
 function vfc_footer_nav_row() {
     $items = [];
 
-    $items[] = '<a class="vfc-footer-nav-link" href="' . esc_url(home_url('/')) . '">'
-        . esc_html__('Home', 'video-fact-checker') . '</a>';
-
-    $page = get_page_by_path('how-it-works');
-    if ($page && $page->post_status === 'publish') {
-        $items[] = '<a class="vfc-footer-nav-link" href="' . esc_url(get_permalink($page)) . '">'
-            . esc_html(get_the_title($page)) . '</a>';
+    // Links come from the menu in the theme's "Primary Menu" location
+    // (Appearance → Menus), the same one shown in the header, so there is one
+    // place to edit them. Fallback without a menu: just Home.
+    $locations = get_nav_menu_locations();
+    $menu_items = !empty($locations['primary']) ? wp_get_nav_menu_items($locations['primary']) : [];
+    if ($menu_items) {
+        foreach ($menu_items as $item) {
+            if ((int) $item->menu_item_parent !== 0) {
+                continue; // top level only
+            }
+            $items[] = '<a class="vfc-footer-nav-link" href="' . esc_url($item->url) . '">'
+                . esc_html($item->title) . '</a>';
+        }
+    } else {
+        $items[] = '<a class="vfc-footer-nav-link" href="' . esc_url(home_url('/')) . '">'
+            . esc_html__('Home', 'video-fact-checker') . '</a>';
     }
 
     // get_the_privacy_policy_link() returns '' when no privacy page is set.
