@@ -544,7 +544,21 @@ function vfc_template_redirect() {
         global $wp_query;
         if ($wp_query instanceof \WP_Query) {
             $wp_query->is_404 = false;
+            // The /share/ route matches no posts, so WordPress treats it as the
+            // blog index (is_home): the body got the "blog" class and the menu
+            // marked "Blog" as current. A share page is its own thing.
+            $wp_query->is_home = false;
         }
+        add_filter('body_class', function($classes) {
+            $classes = array_diff($classes, ['blog', 'hfeed']);
+            $classes[] = 'vfc-share-page';
+            return $classes;
+        });
+        // WordPress marks the posts page ("Blog") as current_page_parent for
+        // anything that isn't a page; a share page doesn't belong to the blog.
+        add_filter('nav_menu_css_class', function($classes) {
+            return array_values(array_diff((array) $classes, ['current_page_parent', 'current-menu-parent']));
+        });
         add_filter('pre_get_document_title', function() {
             return 'Video Fact Check Results · ' . get_bloginfo('name');
         });
