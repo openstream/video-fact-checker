@@ -1008,3 +1008,18 @@ html { scroll-behavior: smooth; }
     font-size: 18px;
     line-height: 1.55;
 }
+
+/* Roundup stats graphic: transparent PNG drawn for the dark theme; invert it in
+   light mode (hue-rotate keeps the blue blue). Same light/dark selectors as the
+   colour variables at the top of this file. */
+img.vfc-stats-graphic {
+    filter: invert(1) hue-rotate(180deg);
+}
+:root[data-vfc-theme="dark"] img.vfc-stats-graphic {
+    filter: none;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-vfc-theme="light"]) img.vfc-stats-graphic {
+        filter: none;
+    }
+}

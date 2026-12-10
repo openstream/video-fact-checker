@@ -280,6 +280,22 @@ add_action('loop_start', function($query) {
     }
 });
 
+/**
+ * Stats graphics of the monthly roundups (v0.31.0): a transparent PNG with
+ * light text, drawn for the dark theme and flush with the text column (no
+ * margin). Attachments flagged with the meta `_vfc_stats_graphic` = 1 get the
+ * class "vfc-stats-graphic"; the CSS inverts them in light mode, so the same
+ * image works on both backgrounds. Social previews use a separate boxed version
+ * (Rank Math → Social → Facebook image), since transparent images look
+ * unpredictable there.
+ */
+add_filter('wp_get_attachment_image_attributes', function($attr, $attachment) {
+    if ($attachment && get_post_meta($attachment->ID, '_vfc_stats_graphic', true)) {
+        $attr['class'] = trim((isset($attr['class']) ? $attr['class'] : '') . ' vfc-stats-graphic');
+    }
+    return $attr;
+}, 10, 2);
+
 // Activation hook
 register_activation_hook(__FILE__, function() {
     global $wpdb;
