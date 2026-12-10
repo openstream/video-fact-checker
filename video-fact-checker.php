@@ -237,6 +237,42 @@ add_action('twentysixteen_credits', function() {
     echo vfc_footer_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
 });
 
+/**
+ * Blog overview (posts page, v0.31.0): a compact list instead of the full posts.
+ * Twenty Sixteen prints the whole post on the index, so with one post the
+ * overview looked exactly like the post itself. On the posts page each entry now
+ * shows title, excerpt, date and a "Read the full roundup" link; no featured
+ * image, no body. The page heading "Blog" is made visible (the theme renders it
+ * screen-reader-only, see CSS) and gets an intro from the Blog page's excerpt
+ * (Pages → Blog → Excerpt), so it stays editable in the admin.
+ */
+function vfc_is_blog_index_loop() {
+    return is_home() && !is_front_page() && in_the_loop() && is_main_query();
+}
+
+add_filter('the_content', function($content) {
+    if (!vfc_is_blog_index_loop()) {
+        return $content;
+    }
+    return '<p class="vfc-blog-more"><a href="' . esc_url(get_permalink()) . '">'
+        . esc_html__('Read the full roundup', 'video-fact-checker') . ' &rarr;</a></p>';
+}, 20);
+
+add_filter('has_post_thumbnail', function($has) {
+    return vfc_is_blog_index_loop() ? false : $has;
+});
+
+add_action('loop_start', function($query) {
+    if (!is_home() || is_front_page() || !$query->is_main_query()) {
+        return;
+    }
+    $page_id = (int) get_option('page_for_posts');
+    $intro = $page_id ? trim((string) get_post_field('post_excerpt', $page_id)) : '';
+    if ($intro !== '') {
+        echo '<p class="vfc-blog-intro">' . esc_html($intro) . '</p>';
+    }
+});
+
 // Activation hook
 register_activation_hook(__FILE__, function() {
     global $wpdb;

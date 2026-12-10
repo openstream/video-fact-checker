@@ -949,3 +949,57 @@ html { scroll-behavior: smooth; }
         margin-top: 6px;
     }
 }
+
+/* Blog overview (posts page): visible "Blog" heading (Twenty Sixteen renders it
+   screen-reader-only), intro line, and compact entries without image/body. */
+.blog .site-main > header .page-title.screen-reader-text {
+    position: static !important;
+    clip: auto;
+    clip-path: none;
+    width: auto;
+    height: auto;
+    margin: 0 7.6923% 0.6em;
+    overflow: visible;
+    color: var(--vfc-text);
+    font-size: 32px;
+    word-wrap: normal;
+}
+.vfc-blog-intro {
+    margin: 0 7.6923% 2.2em;
+    color: var(--vfc-text-muted);
+}
+.blog .site-main > article {
+    margin-bottom: 2.4em;
+    padding-bottom: 2em;
+    border-bottom: 1px solid var(--vfc-border);
+}
+.blog .site-main > article .entry-title {
+    font-size: 26px;
+    line-height: 1.3;
+}
+.vfc-blog-more {
+    margin: 0;
+    font-weight: 700;
+}
+@media (min-width: 44.375em) {
+    .blog .site-main > header .page-title.screen-reader-text,
+    .vfc-blog-intro {
+        margin-left: 7.6923%;
+        margin-right: 7.6923%;
+    }
+}
+@media (min-width: 56.875em) {
+    .blog .site-main > header .page-title.screen-reader-text,
+    .vfc-blog-intro {
+        margin-left: 0;
+        margin-right: 0;
+    }
+}
+.blog .site-main > article:last-of-type {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+.blog .site-main > article .entry-summary {
+    font-size: 18px;
+    line-height: 1.55;
+}
