@@ -414,6 +414,15 @@ body .site-inner {
     padding-left: 20px;
 }
 
+/* Lists in page content (e.g. "What you get" on the front page): something
+   resets their left margin to 0, so the bullets hung outside the text column.
+   Indent them so the bullets start where the paragraph text starts. */
+.entry-content > ul.wp-block-list,
+.entry-content > ol.wp-block-list {
+    margin-left: 0;
+    padding-left: 1.25em;
+}
+
 .content p {
     margin: 10px 0;
 }
